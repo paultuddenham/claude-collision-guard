@@ -114,8 +114,8 @@ DEFAULTS = {
     # Optional: stop shell rewrites of the blackboard (steer to the Edit tool).
     "shared_file_guard": False,
     # At most once a week, at session start, and only if the guard blocked at
-    # least one overwrite in the last 7 days: one line saying how many, with a
-    # link to the paid version. false turns it off (so does the environment
+    # least one overwrite in the last 7 days: one line saying how many.
+    # false turns it off (so does the environment
     # variable COLLISION_GUARD_NO_OFFER=1).
     "offer_note": True,
 }

@@ -1138,15 +1138,11 @@ def digest_lines(cfg, me=None, include_empty=False):
 
 
 # ---------------------------------------------------------------------------
-# Weekly note: how many overwrites the guard stopped, with a link to the full
-# version. Shown at session start only, at most once per 7 days per machine,
+# Weekly note: how many overwrites the guard stopped. Shown at session start only, at most once per 7 days per machine,
 # and only if there was at least one block in the last 7 days. It goes to the
 # person (systemMessage), never into a deny reason the agent reads.
 # ---------------------------------------------------------------------------
 
-OFFER_URL = "https://tudlabhome.gumroad.com/l/tudlab-code-orchestrate"
-OFFER_LAUNCH_URL = OFFER_URL + "/LAUNCH9"
-OFFER_LAUNCH_LAST_DAY = (2026, 12, 31)   # local date, inclusive
 OFFER_WINDOW = 7 * 86400
 OFFER_MAX_BLOCKS = 500
 
@@ -1199,13 +1195,8 @@ def offer_off(cfg):
     return False
 
 
-def offer_text(n, t):
-    text = ("Collision Guard stopped %d overwrite%s between your sessions this week. "
-            "The full version (Orchestrate) adds a shared notes file every session reads "
-            "and a view of which session is on which task: %s" % (n, "" if n == 1 else "s", OFFER_URL))
-    if tuple(time.localtime(t)[:3]) <= OFFER_LAUNCH_LAST_DAY:
-        text += " (launch price US$9 until 31-Dec: %s)" % OFFER_LAUNCH_URL
-    return text
+def offer_text(n):
+    return "Collision Guard stopped %d overwrite%s between your sessions this week." % (n, "" if n == 1 else "s")
 
 
 def offer_line(cfg, t=None):
@@ -1233,7 +1224,7 @@ def offer_line(cfg, t=None):
             d["last_shown"] = t
             if not write_json(offer_path(), d):
                 return None   # could not remember showing it, so do not show it
-        return offer_text(n, t)
+        return offer_text(n)
     except Exception:
         return None
 
@@ -1373,8 +1364,8 @@ def _offer_checks(base, run):
         record_block(t - 3600)
         first = offer_line(cfg, t) or ""
         again = offer_line(cfg, t + 86400)
-        out.append(("weekly note: one block shows the note, singular, with launch price",
-                    first.startswith("Collision Guard stopped 1 overwrite between") and first.endswith("/LAUNCH9)")))
+        out.append(("weekly note: one block shows the note, singular, no link",
+                    first.startswith("Collision Guard stopped 1 overwrite between") and "http" not in first))
         out.append(("weekly note: not shown again within 7 days", again is None))
 
         fresh("cfg")
@@ -1394,8 +1385,8 @@ def _offer_checks(base, run):
         record_block(later - 3600)
         record_block(later - 7200)
         late = offer_line(cfg, later) or ""
-        out.append(("weekly note: after 31-Dec no launch price, plural count",
-                    late.startswith("Collision Guard stopped 2 overwrites") and "LAUNCH9" not in late and "US$9" not in late))
+        out.append(("weekly note: plural count, no link",
+                    late.startswith("Collision Guard stopped 2 overwrites") and "http" not in late))
 
         ok = True
         for i, junk in enumerate(("{not json", "[1, 2]", '{"blocks": "x", "last_shown": "y"}', '{"blocks": [null, "a", 1e400]}')):

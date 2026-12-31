@@ -161,8 +161,7 @@ each other even when they touch different files.
 
 If the guard blocked at least one overwrite in the last 7 days, the next
 session start shows one line, at most once every 7 days on this machine:
-"Collision Guard stopped N overwrites between your sessions this week", with a
-link to the paid version (and, until 31-Dec-2026, its launch price). It never
+"Collision Guard stopped N overwrites between your sessions this week". It never
 appears on a prompt or inside a block message the agent reads. The count is
 kept as timestamps in `~/.claude/orchestration/offer.json` and never leaves
 your machine. To turn it off, add `"offer_note": false` to `config.json`, or
@@ -204,23 +203,6 @@ turns command rules off there).
   changed by a shell command such as `sed -i`.
 - Hooks fail open: if Python is missing or anything errors, the call goes
   through. That is deliberate. Use `health` to confirm it is running.
-
-## The full version
-
-This is the free part of a larger plugin, Tudlab Code: Orchestrate. The paid
-version adds a shared blackboard injected into every session (including
-"turned off on purpose, leave it" notes), risky actions that announce
-themselves, a task-card handshake, setup and announce skills, and a 23-page
-guide on tuning out false alarms and testing a guard that fails silently.
-US$19: https://gumroad.com/l/tudlab-code-orchestrate
-
-This free plugin mentions it once a week at most, in one line at session
-start, and only in a week when it actually stopped an overwrite (see
-[Weekly note](#weekly-note) for what it says and how to turn it off).
-
-If you install the full plugin, uninstall this one first
-(`claude plugin uninstall collision-guard@tudlab`); the full plugin includes
-the same guard.
 
 ## How this was made
 

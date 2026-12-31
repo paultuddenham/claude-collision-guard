@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.2 (31-Dec-2026)
+
+- The paid version (Orchestrate) is no longer sold. The weekly note now gives
+  the count only, with no link or price, and the README no longer offers it.
+
 ## 1.2.1 (26-Nov-2026)
 
 - Weekly note at session start: if the guard blocked at least one overwrite

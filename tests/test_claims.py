@@ -193,8 +193,7 @@ class OfferNoteTests(GuardTestCase):
         self.assertIsNone(self.start("UserPromptSubmit"), "never on a prompt, only at session start")
         note = self.start()
         self.assertTrue(note.startswith("Collision Guard stopped 1 overwrite between your sessions this week."), note)
-        self.assertIn("https://tudlabhome.gumroad.com/l/tudlab-code-orchestrate", note)
-        self.assertTrue(note.endswith("(launch price US$9 until 31-Dec: https://tudlabhome.gumroad.com/l/tudlab-code-orchestrate/LAUNCH9)"), note)
+        self.assertNotIn("http", note)
         self.at(self.nov + 6 * 86400)
         self.assertIsNone(self.start(), "shown at most once per 7 days")
 
@@ -245,13 +244,13 @@ class OfferNoteTests(GuardTestCase):
         os.environ["COLLISION_GUARD_NO_OFFER"] = "1"
         self.assertIsNone(self.start())
 
-    def test_no_launch_price_after_31_december(self):
+    def test_no_link_or_price_on_a_later_date(self):
         self.at(self.jan)
         self.collide()
         note = self.start()
         self.assertIn("stopped 1 overwrite ", note)
-        self.assertNotIn("LAUNCH9", note)
-        self.assertNotIn("US$9", note)
+        self.assertNotIn("http", note)
+        self.assertNotIn("US$", note)
 
     def test_corrupt_state_file_is_ignored(self):
         self.at(self.nov)

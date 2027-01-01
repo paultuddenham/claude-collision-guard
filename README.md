@@ -112,7 +112,8 @@ python3 ~/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/claims.
 real: open two sessions in the same folder, have the first edit a file, then
 ask the second to edit the same file. The second is stopped and told why. A retry gets past the claim
 guard, but the 1.2 file lock keeps refusing the edit until the first session ends or has not edited that
-file for 10 minutes. `python3 scripts/guardrails.py unlock path/to/file` (from a clone) frees it sooner.
+file for 10 minutes. To free it sooner, run `python3 scripts/guardrails.py unlock <path>` from a clone,
+using the full file path shown in the block message.
 
 ### Without the plugin system
 
@@ -197,7 +198,8 @@ does, and is skipped if `sh` is not on your PATH.
 `claude plugin disable collision-guard@tudlab` turns the Claude Code plugin off; hooks you added for
 other agents stay on. `"guard_mode": "off"`
 turns off the claim guard only: the 1.2 guardrails and file locks keep running. To turn off just the
-locks in one project, copy `guardrails.yaml` into it as `.guardrails.yaml` and set `auto_lock_on_edit: false`.
+locks in one project, copy `guardrails.yaml` into its root as `.guardrails.yaml`, set `auto_lock_on_edit: false`
+and start sessions from that folder (Cursor still takes locks).
 To keep Collision Guard but loosen the guardrails, put a `.guardrails.yaml`
 with only the rules you want in the project (an empty `deny_commands: []`
 turns command rules off there).

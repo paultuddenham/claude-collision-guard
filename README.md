@@ -15,7 +15,7 @@ something breaks.
 
 The core of this plugin is one Python file (`scripts/claims.py`) and a few hooks (1.2 adds a second script, `scripts/guardrails.py`, and its rules file, described below):
 
-- Every write (Edit, Write, a shell command that changes a file, an MCP tool
+- Every write the guard recognises (Edit, Write, a shell command that changes a file, an MCP tool
   that changes something) **claims** what it touches. Reads claim nothing, and
   quoted text in a command (a commit message, say) is ignored.
 - Before a write, a **guard** checks the claims. If another live session holds
@@ -76,7 +76,7 @@ If the rules file has an error, the guard lets every call through and says
 
 Setup for Codex, Cursor and MCP: [docs/other-agents.md](docs/other-agents.md).
 
-Check it from a terminal:
+Check it from a terminal, in a clone of this repo:
 
 ```
 python3 scripts/guardrails.py check-command "git push --force"   # BLOCKED: ...
@@ -194,7 +194,8 @@ does, and is skipped if `sh` is not on your PATH.
 
 ## Turn it off
 
-`claude plugin disable collision-guard@tudlab` turns everything off. `"guard_mode": "off"`
+`claude plugin disable collision-guard@tudlab` turns the Claude Code plugin off; hooks you added for
+other agents stay on. `"guard_mode": "off"`
 turns off the claim guard only: the 1.2 guardrails and file locks keep running. To turn off just the
 locks in one project, copy `guardrails.yaml` into it as `.guardrails.yaml` and set `auto_lock_on_edit: false`.
 To keep Collision Guard but loosen the guardrails, put a `.guardrails.yaml`

@@ -21,22 +21,25 @@ The core of this plugin is one Python file (`scripts/claims.py`) and a few hooks
 - Before a write, a **guard** checks the claims. If another live session holds
   the same thing, or changed the file since this session last read it, the
   write is **blocked once** with a plain reason. The agent reads the reason,
-  adjusts its edits or asks you, then its retry goes through. The block does not stay: it fires once per conflict,
-  so a session is never stuck waiting. This part is a prompt to coordinate, not a lock. (The
-  separate file locks in 1.2, below, are enforced.)
+  adjusts its edits or asks you, then its retry gets past this guard. It fires once per conflict. This part
+  is a prompt to coordinate, not a lock. The separate file locks in 1.2, below, are enforced: an edit to a
+  locked file stays blocked until the lock is released or expires.
 - Every session sees a short table of what the other live sessions are
   changing right now.
 - A claim lasts until its session closes, or until it sits unused for 45
   minutes.
 
-Standard library only. All state is plain JSON in `~/.claude/orchestration/`.
-Nothing is sent anywhere.
+Standard library only. State is stored on your machine as plain JSON in
+`~/.claude/orchestration/` (1.2 locks in `~/.agent-guardrails/`), and the scripts make no network requests.
+Claim summaries and block messages are shown to your agent, so they reach its model provider like
+anything else in the conversation.
 
 ## New in 1.2: guardrails that work across agents
 
 Collision Guard only sees Claude Code sessions. If you run Claude Code next to
 Codex CLI or Cursor in the same repo, they cannot see each other's work.
-`scripts/guardrails.py` adds three things, shared by every agent on the machine:
+`scripts/guardrails.py` adds three things for the agents you set up on the same
+machine (the table below shows how far each one is enforced):
 
 - **File locks that are enforced.** An edit takes a short lock on the file
   (10 minutes, renewed on each edit, released when the session ends). A second
@@ -107,7 +110,9 @@ python3 ~/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/claims.
 
 (On Windows use `python`.) You should see only PASS lines. Or try it for
 real: open two sessions in the same folder, have the first edit a file, then
-ask the second to edit the same file. The second is stopped once and told why.
+ask the second to edit the same file. The second is stopped and told why. A retry gets past the claim
+guard, but the 1.2 file lock keeps refusing the edit until the first session ends or has not edited that
+file for 10 minutes. `python3 scripts/guardrails.py unlock path/to/file` (from a clone) frees it sooner.
 
 ### Without the plugin system
 
@@ -141,8 +146,9 @@ the same as a quiet one, so run this now and then.
 Claude Code hooks can return `ask`, which prompts you. In permission modes
 that auto-approve, an `ask` can be resolved without the agent ever seeing the
 reason, so the write lands anyway. `deny` always reaches the agent, with the
-explanation attached. Denying only once means a crashed or finished session
-can never trap anyone.
+explanation attached. Because the claim guard denies only once, a crashed or
+finished session cannot trap anyone there. A 1.2 file lock does keep blocking,
+but it expires 10 minutes after the holder's last edit.
 
 ## Settings
 
@@ -159,9 +165,9 @@ each other even when they touch different files.
 
 ### Weekly note
 
-If the guard blocked at least one overwrite in the last 7 days, the next
+If the claim guard blocked at least one write in the last 7 days, the next
 session start shows one line, at most once every 7 days on this machine:
-"Collision Guard stopped N overwrites between your sessions this week". It never
+"Collision Guard flagged N possible write conflicts between your sessions this week". It never
 appears on a prompt or inside a block message the agent reads. The count is
 kept as timestamps in `~/.claude/orchestration/offer.json` and never leaves
 your machine. To turn it off, add `"offer_note": false` to `config.json`, or
@@ -188,7 +194,9 @@ does, and is skipped if `sh` is not on your PATH.
 
 ## Turn it off
 
-`claude plugin disable collision-guard@tudlab`, or set `"guard_mode": "off"`.
+`claude plugin disable collision-guard@tudlab` turns everything off. `"guard_mode": "off"`
+turns off the claim guard only: the 1.2 guardrails and file locks keep running. To turn off just the
+locks in one project, copy `guardrails.yaml` into it as `.guardrails.yaml` and set `auto_lock_on_edit: false`.
 To keep Collision Guard but loosen the guardrails, put a `.guardrails.yaml`
 with only the rules you want in the project (an empty `deny_commands: []`
 turns command rules off there).

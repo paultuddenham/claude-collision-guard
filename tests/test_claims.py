@@ -192,7 +192,7 @@ class OfferNoteTests(GuardTestCase):
         self.assertNotIn("Orchestrate", reason)
         self.assertIsNone(self.start("UserPromptSubmit"), "never on a prompt, only at session start")
         note = self.start()
-        self.assertTrue(note.startswith("Collision Guard stopped 1 overwrite between your sessions this week."), note)
+        self.assertTrue(note.startswith("Collision Guard flagged 1 possible write conflict between your sessions this week."), note)
         self.assertNotIn("http", note)
         self.at(self.nov + 6 * 86400)
         self.assertIsNone(self.start(), "shown at most once per 7 days")
@@ -208,7 +208,7 @@ class OfferNoteTests(GuardTestCase):
         self.run_mode(claims.cmd_touch, self.payload("sess-a"))
         self.run_mode(claims.cmd_release, {"session_id": "sess-a"})
         self.assert_denied(self.run_mode(claims.cmd_check, self.payload("sess-b")), "Possible stale copy")
-        self.assertIn("1 overwrite ", self.start())
+        self.assertIn("flagged 1 possible write conflict ", self.start())
 
     def test_warn_mode_records_nothing(self):
         self.at(self.nov)
@@ -224,7 +224,7 @@ class OfferNoteTests(GuardTestCase):
         self.at(self.nov + 8 * 86400)
         self.collide("sess-d", "sess-e")
         claims.record_block(self.nov + 8 * 86400)
-        self.assertIn("stopped 2 overwrites", self.start())
+        self.assertIn("flagged 2 possible write conflicts", self.start())
 
     def test_old_blocks_do_not_count(self):
         self.at(self.nov)
@@ -248,7 +248,7 @@ class OfferNoteTests(GuardTestCase):
         self.at(self.jan)
         self.collide()
         note = self.start()
-        self.assertIn("stopped 1 overwrite ", note)
+        self.assertIn("flagged 1 possible write conflict ", note)
         self.assertNotIn("http", note)
         self.assertNotIn("US$", note)
 
@@ -312,7 +312,7 @@ class CommandLineTests(GuardTestCase):
         env.pop("COLLISION_GUARD_NO_OFFER", None)
         r = hook("digest", {"session_id": "sess-c", "hook_event_name": "SessionStart"})
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("Collision Guard stopped 1 overwrite between", json.loads(r.stdout)["systemMessage"])
+        self.assertIn("Collision Guard flagged 1 possible write conflict between", json.loads(r.stdout)["systemMessage"])
 
 
 if __name__ == "__main__":

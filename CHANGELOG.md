@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.3 (01-Jan-2027)
+
+- The weekly note now says how many possible write conflicts were flagged. A
+  blocked write does not prove that an overwrite was prevented.
+- README corrected: a 1.2 file lock keeps blocking until it is released or
+  expires (it does not stop only once), `guard_mode: off` leaves the
+  guardrails running, and claim summaries reach your agent's model provider.
+
 ## 1.2.2 (31-Dec-2026)
 
 - The paid version (Orchestrate) is no longer sold. The weekly note now gives
@@ -22,7 +30,7 @@
 ## 1.2.0 (25-Nov-2026)
 
 - New `scripts/guardrails.py` (one file, standard library only) and
-  `guardrails.yaml`, shared by every agent on the machine:
+  `guardrails.yaml`, shared by the agents you wire up on the same machine:
   enforced file locks (an edit takes a 10-minute lock, renewed on each edit,
   released at session end; a second agent is blocked and told who holds it),
   secret-read deny (`.env`, keys, SSH private keys, `~/.aws/credentials`) and

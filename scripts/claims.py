@@ -1138,7 +1138,7 @@ def digest_lines(cfg, me=None, include_empty=False):
 
 
 # ---------------------------------------------------------------------------
-# Weekly note: how many overwrites the guard stopped. Shown at session start only, at most once per 7 days per machine,
+# Weekly note: how many possible write conflicts the guard flagged. Shown at session start only, at most once per 7 days per machine,
 # and only if there was at least one block in the last 7 days. It goes to the
 # person (systemMessage), never into a deny reason the agent reads.
 # ---------------------------------------------------------------------------
@@ -1196,7 +1196,7 @@ def offer_off(cfg):
 
 
 def offer_text(n):
-    return "Collision Guard stopped %d overwrite%s between your sessions this week." % (n, "" if n == 1 else "s")
+    return "Collision Guard flagged %d possible write conflict%s between your sessions this week." % (n, "" if n == 1 else "s")
 
 
 def offer_line(cfg, t=None):
@@ -1365,7 +1365,7 @@ def _offer_checks(base, run):
         first = offer_line(cfg, t) or ""
         again = offer_line(cfg, t + 86400)
         out.append(("weekly note: one block shows the note, singular, no link",
-                    first.startswith("Collision Guard stopped 1 overwrite between") and "http" not in first))
+                    first.startswith("Collision Guard flagged 1 possible write conflict between") and "http" not in first))
         out.append(("weekly note: not shown again within 7 days", again is None))
 
         fresh("cfg")
@@ -1386,7 +1386,7 @@ def _offer_checks(base, run):
         record_block(later - 7200)
         late = offer_line(cfg, later) or ""
         out.append(("weekly note: plural count, no link",
-                    late.startswith("Collision Guard stopped 2 overwrites") and "http" not in late))
+                    late.startswith("Collision Guard flagged 2 possible write conflicts") and "http" not in late))
 
         ok = True
         for i, junk in enumerate(("{not json", "[1, 2]", '{"blocks": "x", "last_shown": "y"}', '{"blocks": [null, "a", 1e400]}')):

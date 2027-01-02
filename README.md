@@ -105,7 +105,7 @@ claude plugin install collision-guard@tudlab
 Start a new session. Then check the guard actually fires (replace `<version>` with the folder name under `~/.claude/plugins/cache/tudlab/collision-guard/`):
 
 ```
-python3 ~/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/claims.py selftest
+python3 "$HOME/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/claims.py" selftest
 ```
 
 (On Windows use `python`.) You should see only PASS lines. Or try it for
@@ -115,10 +115,10 @@ guard, but the 1.2 file lock keeps refusing the edit until the first session end
 file for 10 minutes. To free it sooner, run this with the full file path shown in the block message:
 
 ```
-python3 ~/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/guardrails.py unlock <path>
+python3 "$HOME/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/guardrails.py" unlock "<path>"
 ```
 
-(On Windows use `python`. If you copied the files by hand, use `~/.claude/orchestration/guardrails.py`.)
+(On Windows use `python`. If you copied the files by hand, use `"$HOME/.claude/orchestration/guardrails.py"`.)
 
 ### Without the plugin system
 
@@ -140,7 +140,7 @@ Keep the `matcher` and `timeout` values from `hooks/hooks.json` for each event.
 ## Check it is alive
 
 ```
-python3 ~/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/claims.py health
+python3 "$HOME/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/claims.py" health
 ```
 
 This prints the last guard decisions (if you copied the file by hand, use `~/.claude/orchestration/claims.py` instead). "The guard has never run" means the hooks
@@ -183,7 +183,7 @@ from a paid version that is no longer sold. The note has no link or price.
 ## Release claims early
 
 To drop a session's claims before they expire:
-`echo '{"session_id": "<id>"}' | python3 ~/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/claims.py release`
+`echo '{"session_id": "<id>"}' | python3 "$HOME/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/claims.py" release`
 
 Replace `<id>` with the id of the session you want to release. It is the file name (without `.jsonl`) of that session's transcript under `~/.claude/projects/<project>/`. If you run the command inside that session, send `{}` instead of the id part (`echo '{}' | ...`): the guard falls back to the `CLAUDE_CODE_SESSION_ID` environment variable.
 

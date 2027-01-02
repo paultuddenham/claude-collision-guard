@@ -112,8 +112,13 @@ python3 ~/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/claims.
 real: open two sessions in the same folder, have the first edit a file, then
 ask the second to edit the same file. The second is stopped and told why. A retry gets past the claim
 guard, but the 1.2 file lock keeps refusing the edit until the first session ends or has not edited that
-file for 10 minutes. To free it sooner, run `python3 scripts/guardrails.py unlock <path>` from a clone,
-using the full file path shown in the block message.
+file for 10 minutes. To free it sooner, run this with the full file path shown in the block message:
+
+```
+python3 ~/.claude/plugins/cache/tudlab/collision-guard/<version>/scripts/guardrails.py unlock <path>
+```
+
+(On Windows use `python`. If you copied the files by hand, use `~/.claude/orchestration/guardrails.py`.)
 
 ### Without the plugin system
 
@@ -172,7 +177,8 @@ session start shows one line, at most once every 7 days on this machine:
 appears on a prompt or inside a block message the agent reads. The count is
 kept as timestamps in `~/.claude/orchestration/offer.json` and never leaves
 your machine. To turn it off, add `"offer_note": false` to `config.json`, or
-set the environment variable `COLLISION_GUARD_NO_OFFER=1`.
+set the environment variable `COLLISION_GUARD_NO_OFFER=1`. The word `offer` in these names is left over
+from a paid version that is no longer sold. The note has no link or price.
 
 ## Release claims early
 
@@ -183,10 +189,10 @@ Replace `<id>` with the id of the session you want to release. It is the file na
 
 ## Run the tests
 
-From a clone of this repo, with Python 3.8 or later and nothing to install:
+From a clone of this repo, with Python 3.8 or later and nothing to install (on Windows use `python`):
 
 ```
-python -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -v
 ```
 
 Each test uses its own temporary state folder, so it never touches your real
